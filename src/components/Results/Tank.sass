@@ -35,15 +35,13 @@
             .Tank_capacity
               font-weight: 700
               line-height: 1.4
-              letter-spacing: 0.1em
               display: flex
               align-items: baseline
               gap: 4px
               @at-root
                 .Tank_value
                   font-size: 18px
-                  width: 6ex
-                  text-align: right
+                  font-variant-numeric: tabular-nums
                 .Tank_unit
                   font-size: 12px
 
@@ -55,13 +53,6 @@
 
     .Tank_image
       width: 48px
-
-    .Tank_value
-      width: auto
-      font-size: 14px
-
-    .Tank_unit
-      font-size: 10px
 
 @media (max-width: 1099px)
   .Tank
