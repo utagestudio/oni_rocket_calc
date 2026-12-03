@@ -47,6 +47,11 @@
   transform: scale(var(--rocket-scale, 1))
   transform-origin: center bottom
 
+.Rocket_listOverlay
+  position: absolute
+  z-index: 1
+  inset: 0 0 auto
+
 .Rocket_module
   display: flex
   justify-content: center
@@ -62,7 +67,10 @@
     grid-template-rows: auto auto
 
   .Rocket_viewport
-    height: 280px
+    min-height: 280px
+
+  .Rocket_listOverlay
+    position: relative
 
   .Rocket_views button
     min-height: 44px

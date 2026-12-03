@@ -30,7 +30,7 @@ function Rocket() {
     observer.observe(frame)
     observer.observe(image)
     return () => observer.disconnect()
-  }, [view])
+  }, [])
 
   return (
     <section className="Rocket" aria-label="Rocket configuration">
@@ -41,17 +41,20 @@ function Rocket() {
           </button>
         ))}
       </div>
-      {view === 'Rocket' ? (
-        <div className="Rocket_viewport" ref={viewport}>
-          <ul className="Rocket_modules" ref={preview}>
-            {stack.map((module, index) => (
-              <li className="Rocket_module" key={`${module.type}:${module.name}:${index}`}>
-                <AssetImage imageName={module.image} alt={module.name} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : <SelectedModules modules={stack} />}
+      <div className="Rocket_viewport" ref={viewport}>
+        <ul className="Rocket_modules" ref={preview} aria-hidden={view === 'Modules'}>
+          {stack.map((module, index) => (
+            <li className="Rocket_module" key={`${module.type}:${module.name}:${index}`}>
+              <AssetImage imageName={module.image} alt={module.name} />
+            </li>
+          ))}
+        </ul>
+        {view === 'Modules' && (
+          <div className="Rocket_listOverlay">
+            <SelectedModules modules={stack} />
+          </div>
+        )}
+      </div>
     </section>
   )
 }
