@@ -1,16 +1,15 @@
 .Tank
   display: flex
+  width: 100%
   align-items: center
   gap: 12px
-  flex-wrap: wrap
   @at-root
     .Tank_option
-      display: flex
-      flex-wrap: wrap
-      align-items: center
-      gap: 12px
-      width: 100%
+      flex: 0 0 auto
     .Tank_list
+      // 酸化剤の選択欄の横に収め、必要に応じてタンクだけを折り返す。
+      flex: 1 1 0
+      min-width: min-content
       list-style: none
       margin: 0
       padding: 0
@@ -53,6 +52,5 @@
     flex-wrap: wrap
     gap: 12px
   .Tank_list
-    flex-wrap: wrap
     gap: 12px
 
