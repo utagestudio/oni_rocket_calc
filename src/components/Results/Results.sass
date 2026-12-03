@@ -78,3 +78,49 @@
 @media (max-width: 1099px)
   .Results_wrap
     gap: 24px
+
+.Results_tankHeader
+  display: flex
+  flex-wrap: wrap
+  align-items: center
+  column-gap: 12px
+
+.Results_tankCounts
+  display: inline-flex
+  align-items: center
+
+  button
+    position: relative
+    border: 0
+    border-radius: 4px
+    padding: 0 8px
+    min-width: 32px
+    min-height: 32px
+    background: transparent
+    color: inherit
+    font: inherit
+    font-size: 14px
+    cursor: pointer
+
+    & + button::before
+      content: ""
+      position: absolute
+      inset-inline-start: 0
+      top: 25%
+      height: 50%
+      border-inline-start: 1px solid rgba(0, 0, 0, .3)
+
+    &:hover
+      text-decoration: underline
+
+    &[aria-pressed="true"]
+      background: #E3D09A
+      font-weight: 700
+
+    &:focus-visible
+      outline: 2px solid #8F4A10
+      outline-offset: -2px
+
+@media (max-width: 1099px)
+  .Results_tankCounts button
+    min-height: 44px

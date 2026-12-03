@@ -14,9 +14,7 @@ function Tank({required, limitAmountPerTank, numberOfTanks, image, children}: Re
 
   return <>
     <div className="Tank">
-      <div className="Tank_option">
-        {children}
-      </div>
+      {children && <div className="Tank_option">{children}</div>}
       <ul className="Tank_list">
         {Array.from({length: Math.max(1, numberOfTanks)}, (_, i) => {
           const capacity = Math.max(0, Math.min(limitAmountPerTank, required - i * limitAmountPerTank))
