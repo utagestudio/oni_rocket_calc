@@ -28,12 +28,13 @@
               line-height: 0
               @at-root
                 .Tank_img
+                  display: block
                   width: 100%
                   height: auto
                   object-fit: contain
             .Tank_capacity
               font-weight: 700
-              line-height: 1
+              line-height: 1.4
               letter-spacing: 0.1em
               display: flex
               align-items: baseline
@@ -46,14 +47,21 @@
                 .Tank_unit
                   font-size: 12px
 
-// 選択欄の横で幅が足りない場合も、酸化剤タンクは一列に保つ。
-.Tank_option + .Tank_list
-  min-width: 0
-  flex-wrap: nowrap
-  overflow-x: auto
+@media (min-width: 1100px)
+  // 結果欄では最大3基が同じ行に収まるように画像と間隔を詰める。
+  .Tank_list
+    flex-wrap: nowrap
+    gap: 8px
 
-  .Tank_item
-    flex: 0 0 auto
+    .Tank_image
+      width: 48px
+
+    .Tank_value
+      width: auto
+      font-size: 14px
+
+    .Tank_unit
+      font-size: 10px
 
 @media (max-width: 1099px)
   .Tank

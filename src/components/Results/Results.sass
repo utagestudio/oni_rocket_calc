@@ -5,7 +5,7 @@
       border-radius: 8px
       padding: 16px
       display: grid
-      grid-template-columns: 2fr 2fr 1fr
+      grid-template-columns: 2fr minmax(296px, 3fr) 1fr
       gap: 16px
       min-height: 200px
       @at-root
@@ -81,9 +81,11 @@
 
 .Results_tankHeader
   display: flex
-  flex-wrap: wrap
   align-items: center
-  column-gap: 12px
+  column-gap: 8px
+
+  .Results_title
+    white-space: nowrap
 
 .Results_tankCounts
   display: inline-flex
@@ -94,8 +96,8 @@
     position: relative
     border: 0
     border-radius: 4px
-    padding: 0 8px
-    min-width: 32px
+    padding: 0 6px
+    min-width: 28px
     min-height: 32px
     background: transparent
     color: inherit
@@ -124,5 +126,9 @@
       outline-offset: -2px
 
 @media (max-width: 1099px)
+  .Results_tankHeader
+    flex-wrap: wrap
+
   .Results_tankCounts button
+    min-width: 32px
     min-height: 44px
