@@ -3,6 +3,8 @@ type tModuleState = {
   engine: tEngine
   thruster: tThruster[]
   modules: tItem[]
+  fixedFuelTankCount?: number
+  fixedOxidizerTankCount?: number
   oxidizerType: tOxidizerType
 }
 
@@ -11,6 +13,8 @@ type tPersistedModuleState = {
   engineName: string
   thrusterNames: string[]
   moduleNames: string[]
+  fixedFuelTankCount?: number
+  fixedOxidizerTankCount?: number
   oxidizerType: tOxidizerType
 }
 
@@ -25,6 +29,7 @@ type tModuleContext = tModuleState & {
     setFuelTanks:  React.Dispatch<React.SetStateAction<tItem[]>>
     setOxidizerTanks:  React.Dispatch<React.SetStateAction<tItem[]>>
     setOxidizerType: React.Dispatch<React.SetStateAction<tOxidizerType>>
+    setFixedTankCount: (tank: 'fuel' | 'oxidizer', value: number | undefined) => void
     restorePersistedState: (value: tPersistedModuleState | undefined) => void
     reset: () => void
   }

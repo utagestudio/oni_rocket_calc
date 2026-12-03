@@ -1,44 +1,25 @@
 .SelectedModules
-  display: flex
-  flex-direction: column
-  gap: 16px
-  width: 170px
-  background-color: rgba(255,255,255,.7)
-  height: 100%
-  overflow-y: auto
-  padding: 1em 1ex
-  box-sizing: border-box
+  margin: 0
+  padding: 2px 8px
   border-radius: 8px
-  @at-root
-    .SelectedModules_list
-      order: 2
-      list-style: none
-      margin: 0
-      padding: 0
-      display: flex
-      flex-direction: column
-      gap: 8px
-      @at-root
-        .SelectedModules_item
-          display: flex
-          align-items: center
-          gap: 8px
-          min-width: 0
-          @at-root
-            .SelectedModules_name
-              flex: 1 1 1px
-              min-width: 0
-              overflow: hidden
-              text-overflow: ellipsis
-              white-space: nowrap
-            .SelectedModules_number
-              flex: 0 0 auto
-              display: block
-    .SelectedModules_button
-      order: 1
-      cursor: pointer
-      transform: translateX(-120%)
-      padding: 1ex 1em
-      transition: transform .1s ease-in-out
-      &.-shown
-        transform: translateX(0)
+  background: #fff
+  color: #333
+  list-style: none
+  font-size: 13px
+  line-height: 1.3
+
+.SelectedModules_item
+  display: grid
+  grid-template-columns: minmax(0, 1fr) auto
+  align-items: baseline
+  gap: 6px
+  padding: 5px 0
+  overflow-wrap: anywhere
+
+  & + &
+    border-top: 1px solid rgba(0,0,0,.13)
+
+.SelectedModules_number
+  font-weight: 700
+  font-variant-numeric: tabular-nums
+  white-space: nowrap

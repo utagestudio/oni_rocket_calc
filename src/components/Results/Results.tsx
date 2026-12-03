@@ -6,33 +6,31 @@ import OxidizerTank from '@/components/Results/OxidizerTank'
 import useModules from '@/hooks/useModules'
 import ForThruster from '@/components/Results/ForThruster'
 import useAmount from '@/hooks/useAmount'
-import {useLayoutEffect, useMemo} from 'react'
+import {useId, useLayoutEffect, useMemo} from 'react'
 import {useDistanceContext} from '@/provider/DistanceProvider'
 import SteamTank from '@/components/Results/SteamTank'
+import TankCountButtons from '@/components/Results/TankCountButtons'
 import FuelAmount from '@/components/Results/FuelAmount'
 type Props = {}
 
 function Results({}: Props) {
-  const {head, engine, thruster, modules, oxidizerType, setNumberOfFuelTanks, setNumberOfOxidizerTanks} = useModules()
+  const {head, engine, thruster, modules, oxidizerType, fixedFuelTankCount, fixedOxidizerTankCount, setNumberOfFuelTanks, setNumberOfOxidizerTanks} = useModules()
   const {amount,  amountCalculate, setIsCalculating} = useAmount()
   const {distance} = useDistanceContext()
+  const fuelTitleId = useId()
+  const oxidizerTitleId = useId()
 
   // 依存値を1つのオブジェクトにまとめてメモ化
   const params = useMemo(() => ({
-    head, engine, thruster, modules, oxidizerType, distance
-  }), [head, engine, thruster, modules, oxidizerType, distance])
+    head, engine, thruster, modules, oxidizerType, fixedFuelTankCount, fixedOxidizerTankCount, distance
+  }), [head, engine, thruster, modules, oxidizerType, fixedFuelTankCount, fixedOxidizerTankCount, distance])
 
   // 構成変更後の中間表示を避けるため、描画前に燃料量とタンク数をまとめて更新する。
   useLayoutEffect(() => {
     setIsCalculating(true)
-    const feasible = amountCalculate()
-    if(feasible.feasible) {
-      setNumberOfFuelTanks(feasible.fuelTankCount)
-      setNumberOfOxidizerTanks(feasible.oxidizerTankCount)
-    } else {
-      setNumberOfFuelTanks(0)
-      setNumberOfOxidizerTanks(0)
-    }
+    const result = amountCalculate()
+    setNumberOfFuelTanks(result.fuelTankCount)
+    setNumberOfOxidizerTanks(result.oxidizerTankCount)
     setIsCalculating(false)
   }, [params])
 
@@ -52,13 +50,19 @@ function Results({}: Props) {
 
           {engine.name !== "Steam Engine" && <>
             <div className="Results_cell -fuel">
-              <div className="Results_title">Fuel Tanks</div>
+              <div className="Results_tankHeader">
+                <div id={fuelTitleId} className="Results_title">Fuel Tanks</div>
+                <TankCountButtons tank="fuel" labelledBy={fuelTitleId} />
+              </div>
               <div className="Results_content">
                 <FuelTank required={amount} />
               </div>
             </div>
             <div className="Results_cell -oxidizer">
-              <div className="Results_title">Oxidizer Tanks</div>
+              <div className="Results_tankHeader">
+                <div id={oxidizerTitleId} className="Results_title">Oxidizer Tanks</div>
+                <TankCountButtons tank="oxidizer" labelledBy={oxidizerTitleId} />
+              </div>
               <div className="Results_content">
                 <OxidizerTank required={amount} />
               </div>

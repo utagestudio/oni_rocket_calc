@@ -1,15 +1,19 @@
 .Tank
   display: flex
+  width: 100%
   align-items: center
-  gap: 16px
+  gap: 12px
   @at-root
     .Tank_option
-      display: block
+      flex: 0 0 auto
     .Tank_list
+      flex: 1 1 0
+      min-width: min-content
       list-style: none
       margin: 0
       padding: 0
       display: flex
+      flex-wrap: wrap
       gap: 16px
       @at-root
         .Tank_item
@@ -24,29 +28,36 @@
               line-height: 0
               @at-root
                 .Tank_img
+                  display: block
                   width: 100%
                   height: auto
                   object-fit: contain
             .Tank_capacity
               font-weight: 700
-              line-height: 1
-              letter-spacing: 0.1em
+              line-height: 1.4
               display: flex
               align-items: baseline
               gap: 4px
               @at-root
                 .Tank_value
                   font-size: 18px
-                  width: 6ex
-                  text-align: right
+                  font-variant-numeric: tabular-nums
                 .Tank_unit
                   font-size: 12px
+
+@media (min-width: 1100px)
+  // 結果欄では最大3基が同じ行に収まるように画像と間隔を詰める。
+  .Tank_list
+    flex-wrap: nowrap
+    gap: 8px
+
+    .Tank_image
+      width: 48px
 
 @media (max-width: 1099px)
   .Tank
     flex-wrap: wrap
     gap: 12px
   .Tank_list
-    flex-wrap: wrap
     gap: 12px
 

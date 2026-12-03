@@ -1,38 +1,51 @@
 import styles from './Group.module.sass'
 import Cell from '@/components/Cell'
-import {useCallback} from 'react'
 import useModules from '@/hooks/useModules'
-type Props = {
-  group: tGroup
-}
 
-function Group({group}: Props) {
-  const modules = useModules()
+function Group({group}: {group: tGroup}) {
+  const {thruster, modules, addModule, removeModule, includes} = useModules()
+  const title = group.title === 'HEAD' ? 'CAPSULES' : group.title === 'MODULES' ? 'ROCKET MODULES' : group.title
 
-  const onClick = useCallback((e: React.MouseEvent, item:tItem) => {
-    modules.addModule(item)
-  }, [modules])
-
-  const onRightClick = useCallback((e: React.MouseEvent, item:tItem) => {
-    e.preventDefault()
-    modules.removeModule(item)
-  }, [modules])
-
-  return <>
+  return (
     <div className={styles.Group}>
-        <h2 className={styles.title}>{group.title === 'HEAD' ? 'CAPSULES' : group.title === 'MODULES' ? 'ROCKET MODULES' : group.title}</h2>
-        <div className={styles.items}>
-          {group && group.items && group.items.map((item:tItem) => <div className={styles.wrap} key={item.name}>
-            {item && item.options && <div className={styles.option}>+</div>}
-            <div className={styles.item}>
-              <button type="button" className={styles.select} aria-label={`${item.multiple ? 'Add' : 'Select'} ${item.name}`} aria-pressed={Boolean(modules.includes(item))} onClick={(e) => onClick(e, item)} onContextMenu={(e) => onRightClick(e, item)}><Cell item={item}/></button>
-              {/* タッチ端末は右クリックできないため、同じ削除操作を選択欄からも提供する。 */}
-              {item.multiple && <button type="button" className={styles.remove} aria-label={`Remove ${item.name}`} disabled={!modules.includes(item)} onClick={() => modules.removeModule(item)}>−</button>}
+      <h2 className={styles.title}>{title}</h2>
+      <div className={styles.items}>
+        {group.items.map((item) => {
+          const mounted = item.type === 'thruster' ? thruster : modules
+          const count = item.multiple ? mounted.filter((module) => module.name === item.name).length : 0
+
+          return (
+            <div className={styles.wrap} key={item.name}>
+              {item.options && <div className={styles.option}>+</div>}
+              <div className={styles.item}>
+                <button
+                  type="button"
+                  className={styles.select}
+                  aria-label={`${item.multiple ? 'Add' : 'Select'} ${item.name}`}
+                  aria-pressed={item.multiple ? undefined : Boolean(includes(item))}
+                  onClick={() => addModule(item)}
+                  onContextMenu={(event) => {
+                    if (!item.multiple) return
+                    event.preventDefault()
+                    removeModule(item)
+                  }}
+                >
+                  <Cell item={item} compact={item.multiple} />
+                </button>
+                {item.multiple && (
+                  <div className={styles.quantity} role="group" aria-label={item.name}>
+                    <button type="button" aria-label={`Remove ${item.name}`} disabled={count === 0} onClick={() => removeModule(item)}>−</button>
+                    <output aria-label={`${item.name} count`}>{count}</output>
+                    <button type="button" aria-label={`Add another ${item.name}`} onClick={() => addModule(item)}>+</button>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>)}
-        </div>
+          )
+        })}
+      </div>
     </div>
-  </>
+  )
 }
 
 export default Group

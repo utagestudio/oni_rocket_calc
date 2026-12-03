@@ -9,11 +9,11 @@ type Props = {}
 function ResetButton({}: Props) {
   const {reset} = useModules()
   return <>
-    <button onClick={reset} className="ResetButton">
+    <button type="button" onClick={reset} className="ResetButton">
       <span className="ResetButton_icon">
-        <Image className="ResetButton_img" src="/assets/images/ico_reset.svg" alt="reset" width={24} height={24} unoptimized />
+        <Image className="ResetButton_img" src="/assets/images/ico_reset.svg" alt="" width={16} height={16} unoptimized />
       </span>
-      <span className="ResetButton_label">Reset</span>
+      <span className="ResetButton_label">Reset loadout</span>
     </button>
   </>
 }

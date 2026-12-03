@@ -6,6 +6,9 @@ export type RocketFuelInput = {
   distanceKm: number
   oxidizerType: 'solid' | 'liquid' | string
   fuelTankMassKg: number
+  oxidizerTankMassKg?: number
+  fixedFuelTankCount?: number
+  fixedOxidizerTankCount?: number
 }
 
 export type RocketFuelResult =
@@ -19,11 +22,21 @@ export type RocketFuelResult =
       feasible: false
       reason: string
       fuelKg: -1
-      fuelTankCount: 0
-      oxidizerTankCount: 0
+      fuelTankCount: number
+      oxidizerTankCount: number
     }
 
-const FUEL_PER_TANK_KG = 900
+export const FUEL_PER_TANK_KG = 900
+export const OXIDIZER_PER_TANK_KG = 2700
+export const MAX_FUEL_TANKS = 3
+// 複数搭載を試算するための入力上限。ゲーム内の搭載上限とは独立している。
+export const MAX_OXIDIZER_TANKS = 3
+
+export function normalizeTankCount(value: unknown, max: number) {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= max
+    ? value
+    : undefined
+}
 const THRUSTER_RANGE_KM = 12_000
 const THRUSTER_WET_MASS_KG = 800
 const OXIDIZER_TANK_MASS_KG = 100
@@ -37,6 +50,7 @@ type SearchValues = {
   massIncreasePerFuelTankKg: number
   efficiencyKmPerKg: number
   targetRangeKm: number
+  fixedFuelTankCount?: number
   isSteam: boolean
   thrusterCount: number
 }
@@ -55,26 +69,61 @@ export function calculateRocketFuel(input: RocketFuelInput): RocketFuelResult {
   const efficiencyKmPerKg =
     input.engine.efficiency * (isSteam || input.oxidizerType === 'solid' ? 1 : 1.33)
 
-  const result = findMinimalFuel({
-    targetRangeKm: input.distanceKm,
-    dryMassKg,
-    efficiencyKmPerKg,
-    isSteam,
-    fuelTankMassKg: input.fuelTankMassKg,
-    thrusterCount: input.thrusters.length,
-  })
+  const fixedFuelTankCount = isSteam ? undefined : normalizeTankCount(input.fixedFuelTankCount, MAX_FUEL_TANKS)
+  const fixedOxidizerTankCount = isSteam ? undefined : normalizeTankCount(input.fixedOxidizerTankCount, MAX_OXIDIZER_TANKS)
+  const oxidizerTankMassKg = input.oxidizerTankMassKg ?? OXIDIZER_TANK_MASS_KG
+  const result = fixedFuelTankCount !== undefined || fixedOxidizerTankCount !== undefined
+    ? findFuelWithFixedTanks({
+        baseMassKg: dryMassKg + (fixedOxidizerTankCount ?? 1) * oxidizerTankMassKg,
+        massIncreasePerFuelTankKg: input.fuelTankMassKg,
+        efficiencyKmPerKg,
+        targetRangeKm: input.distanceKm,
+        isSteam,
+        thrusterCount: input.thrusters.length,
+        fixedFuelTankCount,
+      }, fixedOxidizerTankCount ?? 1)
+    : findMinimalFuel({
+        targetRangeKm: input.distanceKm,
+        dryMassKg,
+        efficiencyKmPerKg,
+        isSteam,
+        fuelTankMassKg: input.fuelTankMassKg,
+        oxidizerTankMassKg,
+        thrusterCount: input.thrusters.length,
+      })
 
   if (!result.feasible) {
     return {
       feasible: false,
       reason: result.reason,
       fuelKg: -1,
-      fuelTankCount: 0,
-      oxidizerTankCount: 0,
+      fuelTankCount: fixedFuelTankCount ?? 0,
+      oxidizerTankCount: fixedOxidizerTankCount ?? 0,
     }
   }
 
   return result
+}
+
+function findFuelWithFixedTanks(values: SearchValues, oxidizerTankCount: number): FeasibleSearchResult {
+  const maxFuelKg = Math.min(
+    (values.fixedFuelTankCount ?? MAX_FUEL_TANKS) * FUEL_PER_TANK_KG,
+    oxidizerTankCount * OXIDIZER_PER_TANK_KG,
+  )
+
+  // 燃料を積みすぎると航続距離が下がるため、容量内を軽い順に調べる。
+  for (let fuelKg = 1; fuelKg <= maxFuelKg; fuelKg++) {
+    if (canReach(fuelKg, values)) {
+      return {
+        feasible: true,
+        fuelKg,
+        fuelTankCount: values.fixedFuelTankCount ?? fuelTankCountForFuel(fuelKg),
+        oxidizerTankCount,
+      }
+    }
+  }
+
+  return {feasible: false, reason: '指定タンク構成では到達不可'}
 }
 
 function findMinimalFuel({
@@ -83,6 +132,7 @@ function findMinimalFuel({
   efficiencyKmPerKg,
   isSteam,
   fuelTankMassKg,
+  oxidizerTankMassKg,
   thrusterCount,
 }: {
   targetRangeKm: number
@@ -90,11 +140,11 @@ function findMinimalFuel({
   efficiencyKmPerKg: number
   isSteam: boolean
   fuelTankMassKg: number
+  oxidizerTankMassKg: number
   thrusterCount: number
 }): FeasibleSearchResult {
-  const oxidizerTankMassKg = isSteam ? 0 : OXIDIZER_TANK_MASS_KG
   const targetRange = Math.max(0, targetRangeKm)
-  const baseMassKg = Math.max(0, dryMassKg + oxidizerTankMassKg)
+  const baseMassKg = Math.max(0, dryMassKg + (isSteam ? 0 : oxidizerTankMassKg))
   const efficiency = Math.max(0, efficiencyKmPerKg)
 
   // 非 Steam エンジンでは、燃料タンクが1本増えるごとにタンク自体の質量が増える。
@@ -116,7 +166,7 @@ function findMinimalFuel({
   // そのため、まず理論上のピーク位置を使って探索対象のセグメントを絞る。
   const penaltyDerivativeCoeff = isSteam ? 3.2 : 6.4
   const peakConstant = Math.pow((efficiency * 300) / penaltyDerivativeCoeff, 1 / 2.2)
-  const maxFuelTankCount = isSteam ? 1 : 3
+  const maxFuelTankCount = isSteam ? 1 : MAX_FUEL_TANKS
 
   for (let fuelTankCount = 1; fuelTankCount <= maxFuelTankCount; fuelTankCount++) {
     // 燃料タンク数ごとに、探索する燃料量の範囲を 1..900, 901..1800 のように区切る。
@@ -211,7 +261,7 @@ function canReach(fuelKg: number, values: SearchValues) {
   } = values
 
   // 指定燃料量を積むために必要な燃料タンク数を求め、その分のタンク質量を加える。
-  const fuelTankCount = fuelTankCountForFuel(fuelKg)
+  const fuelTankCount = values.fixedFuelTankCount ?? fuelTankCountForFuel(fuelKg)
   const massByFuelTanksKg = baseMassKg + massIncreasePerFuelTankKg * fuelTankCount
 
   // 非 Steam エンジンでは燃料と同量の酸化剤を積む前提にする。

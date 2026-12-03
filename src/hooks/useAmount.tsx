@@ -4,10 +4,12 @@ import {useDistanceContext} from '@/provider/DistanceProvider'
 import {calculateRocketFuel} from '@/domain/rocketFuel'
 
 function useAmount() {
-  const {head, engine, modules, oxidizerType, thruster, findItem} = useModules()
+  const {head, engine, modules, oxidizerType, thruster, findItem, fixedFuelTankCount, fixedOxidizerTankCount} = useModules()
   const {distance} = useDistanceContext()
   const amount = useAmountContext()
   const fuelTank = findItem("Fuel Tank")
+
+  const oxidizerTank = findItem(oxidizerType === 'solid' ? 'Solid Oxidizer Tank' : 'Liquid Oxidizer Tank')
 
   const amountCalculate = () => {
     if (!fuelTank) {
@@ -23,6 +25,9 @@ function useAmount() {
       distanceKm: distance,
       oxidizerType,
       fuelTankMassKg: fuelTank.mass,
+      oxidizerTankMassKg: oxidizerTank?.mass,
+      fixedFuelTankCount,
+      fixedOxidizerTankCount,
     })
 
     if (res.feasible) {

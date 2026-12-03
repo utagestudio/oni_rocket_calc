@@ -19,7 +19,7 @@ type Props = {}
 const DEFAULT_DISTANCE = 10000
 
 function MemorySlots({}: Props) {
-  const {head, engine, thruster, modules, oxidizerType, restorePersistedState} = useModules()
+  const {head, engine, thruster, modules, oxidizerType, fixedFuelTankCount, fixedOxidizerTankCount, restorePersistedState} = useModules()
   const {distance, methods: {setDistance}} = useDistanceContext()
   const [activeSlotIndex, setActiveSlotIndex] = useState(0)
 
@@ -50,6 +50,8 @@ function MemorySlots({}: Props) {
         thrusterNames: thruster.map((item) => item.name),
         moduleNames: modules.map((item) => item.name),
         oxidizerType,
+        fixedFuelTankCount,
+        fixedOxidizerTankCount,
       },
       distance,
     })
@@ -61,7 +63,7 @@ function MemorySlots({}: Props) {
     const memorySlot = loadRocketMemorySlot(slotIndex)
     restorePersistedState(memorySlot?.moduleState)
     setDistance(memorySlot?.distance || DEFAULT_DISTANCE)
-  }, [activeSlotIndex, distance, engine, head, modules, oxidizerType, restorePersistedState, setDistance, thruster])
+  }, [activeSlotIndex, distance, engine, fixedFuelTankCount, fixedOxidizerTankCount, head, modules, oxidizerType, restorePersistedState, setDistance, thruster])
 
   return (
     <div className="MemorySlots" aria-label="Rocket memory slots">
