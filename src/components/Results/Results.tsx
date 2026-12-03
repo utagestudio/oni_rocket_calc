@@ -13,26 +13,21 @@ import FuelAmount from '@/components/Results/FuelAmount'
 type Props = {}
 
 function Results({}: Props) {
-  const {head, engine, thruster, modules, oxidizerType, setNumberOfFuelTanks, setNumberOfOxidizerTanks} = useModules()
+  const {head, engine, thruster, modules, oxidizerType, fixedFuelTankCount, fixedOxidizerTankCount, setNumberOfFuelTanks, setNumberOfOxidizerTanks} = useModules()
   const {amount,  amountCalculate, setIsCalculating} = useAmount()
   const {distance} = useDistanceContext()
 
   // 依存値を1つのオブジェクトにまとめてメモ化
   const params = useMemo(() => ({
-    head, engine, thruster, modules, oxidizerType, distance
-  }), [head, engine, thruster, modules, oxidizerType, distance])
+    head, engine, thruster, modules, oxidizerType, fixedFuelTankCount, fixedOxidizerTankCount, distance
+  }), [head, engine, thruster, modules, oxidizerType, fixedFuelTankCount, fixedOxidizerTankCount, distance])
 
   // 構成変更後の中間表示を避けるため、描画前に燃料量とタンク数をまとめて更新する。
   useLayoutEffect(() => {
     setIsCalculating(true)
-    const feasible = amountCalculate()
-    if(feasible.feasible) {
-      setNumberOfFuelTanks(feasible.fuelTankCount)
-      setNumberOfOxidizerTanks(feasible.oxidizerTankCount)
-    } else {
-      setNumberOfFuelTanks(0)
-      setNumberOfOxidizerTanks(0)
-    }
+    const result = amountCalculate()
+    setNumberOfFuelTanks(result.fuelTankCount)
+    setNumberOfOxidizerTanks(result.oxidizerTankCount)
     setIsCalculating(false)
   }, [params])
 

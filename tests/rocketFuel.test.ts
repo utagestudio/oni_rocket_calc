@@ -46,11 +46,15 @@ function calculate({
   distanceKm = 10_000,
   oxidizerType = 'solid',
   thrusters = [],
+  fixedFuelTankCount,
+  fixedOxidizerTankCount,
 }: {
   rocketEngine: tEngine
   distanceKm?: number
   oxidizerType?: 'solid' | 'liquid'
   thrusters?: tThruster[]
+  fixedFuelTankCount?: number
+  fixedOxidizerTankCount?: number
 }) {
   return calculateRocketFuel({
     head: commandCapsule,
@@ -60,6 +64,8 @@ function calculate({
     distanceKm,
     oxidizerType,
     fuelTankMassKg,
+    fixedFuelTankCount,
+    fixedOxidizerTankCount,
   })
 }
 
@@ -227,5 +233,46 @@ test('unreachable routes return a failed result shape', () => {
       fuelTankCount: 0,
       oxidizerTankCount: 0,
     },
+  )
+})
+
+test('fixed tanks add dry mass even when their capacity is unused', () => {
+  const rocketEngine = engine('Petroleum Engine', 200, 40)
+  const automatic = calculate({rocketEngine})
+  const fixedFuel = calculate({rocketEngine, fixedFuelTankCount: 2})
+  const fixedOxidizer = calculate({rocketEngine, fixedOxidizerTankCount: 2})
+  const bothFixed = calculate({rocketEngine, fixedFuelTankCount: 2, fixedOxidizerTankCount: 2})
+
+  assert.ok(automatic.feasible && fixedFuel.feasible && fixedOxidizer.feasible && bothFixed.feasible)
+  assert.equal(fixedFuel.fuelTankCount, 2)
+  assert.equal(fixedFuel.oxidizerTankCount, 1)
+  assert.equal(fixedOxidizer.fuelTankCount, 1)
+  assert.equal(fixedOxidizer.oxidizerTankCount, 2)
+  assert.ok(fixedFuel.fuelKg > automatic.fuelKg)
+  assert.equal(fixedOxidizer.fuelKg, fixedFuel.fuelKg)
+  assert.ok(bothFixed.fuelKg > fixedFuel.fuelKg)
+  assert.ok(bothFixed.fuelKg < 900)
+})
+
+test('fixed fuel capacity can prevent a trip and its tank counts remain available', () => {
+  const rocketEngine = engine('Petroleum Engine', 200, 40)
+  const distanceKm = 40_000
+  assert.equal(calculate({rocketEngine, distanceKm}).feasible, true)
+  const result = calculate({rocketEngine, distanceKm, fixedFuelTankCount: 1, fixedOxidizerTankCount: 2})
+  assert.equal(result.feasible, false)
+  assert.equal(result.fuelTankCount, 1)
+  assert.equal(result.oxidizerTankCount, 2)
+})
+
+test('Steam ignores fixed tanks and invalid tank counts fall back to Auto', () => {
+  const steam = engine('Steam Engine', 2000, 20)
+  const petroleum = engine('Petroleum Engine', 200, 40)
+  assert.deepEqual(
+    calculate({rocketEngine: steam, fixedFuelTankCount: 3, fixedOxidizerTankCount: 3}),
+    calculate({rocketEngine: steam}),
+  )
+  assert.deepEqual(
+    calculate({rocketEngine: petroleum, fixedFuelTankCount: 1.5, fixedOxidizerTankCount: 4}),
+    calculate({rocketEngine: petroleum}),
   )
 })

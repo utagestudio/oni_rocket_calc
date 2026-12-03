@@ -29,7 +29,11 @@ function SelectedModules({isShown, onToggle}: Props) {
     return Object.values(grouped)
   }
 
-  const groupedModules = groupModulesModule(modules.modules)
+  const groupedModules = groupModulesModule([
+    ...modules.modules,
+    ...modules.fuelTanks,
+    ...modules.oxidizerTanks,
+  ])
 
   return <>
     <div className="SelectedModules">

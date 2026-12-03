@@ -1,5 +1,6 @@
 "use client"
 import React, {createContext, useEffect, useMemo, useReducer, useState} from 'react'
+import {MAX_FUEL_TANKS, MAX_OXIDIZER_TANKS, normalizeTankCount} from '@/domain/rocketFuel'
 import data from '@/contents/data.json'
 import {
   loadPersistedModuleState,
@@ -22,6 +23,7 @@ type ModuleAction =
   | {type: 'SET_FUEL_TANKS'; value: React.SetStateAction<tItem[]>}
   | {type: 'SET_OXIDIZER_TANKS'; value: React.SetStateAction<tItem[]>}
   | {type: 'SET_OXIDIZER_TYPE'; value: React.SetStateAction<tOxidizerType>}
+  | {type: 'SET_FIXED_TANK_COUNT'; tank: 'fuel' | 'oxidizer'; value: number | undefined}
   | {type: 'HYDRATE'; value: PersistedModuleState}
   | {type: 'RESTORE_INITIAL'}
   | {type: 'RESET'}
@@ -80,6 +82,8 @@ function createStateFromPersistedState(persistedState: PersistedModuleState): Mo
       .filter((item): item is tThruster => Boolean(item)),
     modules: restoredModules,
     oxidizerType: persistedState.oxidizerType,
+    fixedFuelTankCount: normalizeTankCount(persistedState.fixedFuelTankCount, MAX_FUEL_TANKS),
+    fixedOxidizerTankCount: normalizeTankCount(persistedState.fixedOxidizerTankCount, MAX_OXIDIZER_TANKS),
   }
 }
 
@@ -90,6 +94,8 @@ function serializeModuleState(state: ModuleState): PersistedModuleState {
     thrusterNames: state.thruster.map((item) => item.name),
     moduleNames: state.modules.map((item) => item.name),
     oxidizerType: state.oxidizerType,
+    fixedFuelTankCount: state.fixedFuelTankCount,
+    fixedOxidizerTankCount: state.fixedOxidizerTankCount,
   }
 }
 
@@ -121,6 +127,10 @@ function moduleReducer(state: ModuleState, action: ModuleAction): ModuleState {
       return {...state, oxidizerTanks: resolveStateAction(state.oxidizerTanks, action.value)}
     case 'SET_OXIDIZER_TYPE':
       return {...state, oxidizerType: resolveStateAction(state.oxidizerType, action.value)}
+    case 'SET_FIXED_TANK_COUNT':
+      return action.tank === 'fuel'
+        ? {...state, fixedFuelTankCount: normalizeTankCount(action.value, MAX_FUEL_TANKS)}
+        : {...state, fixedOxidizerTankCount: normalizeTankCount(action.value, MAX_OXIDIZER_TANKS)}
     case 'HYDRATE':
       return createStateFromPersistedState(action.value)
     case 'RESTORE_INITIAL':
@@ -134,6 +144,8 @@ function moduleReducer(state: ModuleState, action: ModuleAction): ModuleState {
         modules: [],
         fuelTanks: [],
         oxidizerTanks: [],
+        fixedFuelTankCount: undefined,
+        fixedOxidizerTankCount: undefined,
       }
     default:
       return state
@@ -169,6 +181,8 @@ function ModulesProvider({children}: React.PropsWithChildren<Props>) {
         dispatch({type: 'SET_OXIDIZER_TANKS', value}),
       setOxidizerType: (value: React.SetStateAction<tOxidizerType>) =>
         dispatch({type: 'SET_OXIDIZER_TYPE', value}),
+      setFixedTankCount: (tank: 'fuel' | 'oxidizer', value: number | undefined) =>
+        dispatch({type: 'SET_FIXED_TANK_COUNT', tank, value}),
       restorePersistedState: (value: PersistedModuleState | undefined) =>
         value ? dispatch({type: 'HYDRATE', value}) : dispatch({type: 'RESTORE_INITIAL'}),
       reset: () => dispatch({type: 'RESET'}),

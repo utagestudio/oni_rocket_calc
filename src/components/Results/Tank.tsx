@@ -19,7 +19,7 @@ function Tank({required, limitAmountPerTank, numberOfTanks, image, children}: Re
       </div>
       <ul className="Tank_list">
         {Array.from({length: Math.max(1, numberOfTanks)}, (_, i) => {
-          const capacity = numberOfTanks === i + 1 ? (required % limitAmountPerTank) : limitAmountPerTank
+          const capacity = Math.max(0, Math.min(limitAmountPerTank, required - i * limitAmountPerTank))
           // 同じタンク画像が複数並ぶため、画像種別とスロット番号で各タンクを識別する。
           const tankKey = `${image}:tank-${i + 1}`
 

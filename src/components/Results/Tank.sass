@@ -1,15 +1,31 @@
 .Tank
   display: flex
   align-items: center
-  gap: 16px
+  gap: 12px
+  flex-wrap: wrap
   @at-root
     .Tank_option
-      display: block
+      display: flex
+      flex-wrap: wrap
+      align-items: center
+      gap: 12px
+      width: 100%
+    .Tank_count
+      display: inline-flex
+      align-items: center
+      flex-wrap: wrap
+      gap: 8px
+      font-size: 14px
+      select
+        font: inherit
+        color: inherit
+        min-height: 32px
     .Tank_list
       list-style: none
       margin: 0
       padding: 0
       display: flex
+      flex-wrap: wrap
       gap: 16px
       @at-root
         .Tank_item
@@ -43,6 +59,8 @@
                   font-size: 12px
 
 @media (max-width: 1099px)
+  .Tank_count select
+    min-height: 44px
   .Tank
     flex-wrap: wrap
     gap: 12px
