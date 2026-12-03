@@ -1,63 +1,68 @@
 .Rocket
+  display: grid
+  grid-template-rows: auto minmax(0, 1fr)
+  align-content: start
+  gap: 8px
   width: 170px
-  @at-root
-    .Rocket_wrap
-      display: grid
-      grid-template-columns: auto
-      grid-template-rows: 1fr auto
-      width: 170px
-      height: 100%
-      gap: 8px
-      position: relative
-      @at-root
-        .Rocket_names
-          grid-area: 1/1/2/2
-          position: absolute
-          inset: 0
-          width: 170px
-          visibility: hidden
-          &.-show
-            visibility: visible
-        .Rocket_modules
-          grid-area: 1/1/2/2
-          position: absolute
-          bottom: 0
-          display: flex
-          flex-direction: column
-          justify-content: flex-start
-          list-style: none
-          margin: 0
-          padding: 0
-          max-height: 100%
-          overflow-y: auto
-          overflow-x: hidden
-          visibility: hidden
-          &.-show
-            visibility: visible
-          @at-root
-            .Rocket_module
-              display: flex
-              flex-shrink: 0
-              justify-content: center
-              margin: -4px 0 0 0
-        .Rocket_change
-          grid-area: 2/1/3/2
-          cursor: pointer
-          padding: 5px
-          border: 1px solid rgba(255,255,255,.4)
-          border-radius: 6px
-          background: rgba(255,255,255,.85)
-          color: #333
-          font: inherit
-          font-size: 12px
-          &:focus-visible
-            outline: 3px solid #E4801D
+  min-height: 0
+
+.Rocket_views
+  display: grid
+  grid-template-columns: 1fr 1fr
+  padding: 3px
+  gap: 3px
+  border-radius: 8px
+  background: rgba(255,255,255,.82)
+
+  button
+    padding: 6px 4px
+    border: 0
+    border-radius: 5px
+    background: transparent
+    color: #333
+    font: inherit
+    font-size: 13px
+    cursor: pointer
+
+    &[aria-pressed="true"]
+      background: #E3D09A
+      font-weight: 700
+
+    &:focus-visible
+      outline: 2px solid #8F4A10
+      outline-offset: -2px
+
+.Rocket_viewport
+  position: relative
+
+.Rocket_modules
+  position: absolute
+  inset: auto 0 0
+  display: flex
+  flex-direction: column
+  align-items: center
+  margin: 0
+  padding: 0
+  list-style: none
+  transform: scale(var(--rocket-scale, 1))
+  transform-origin: center bottom
+
+.Rocket_module
+  display: flex
+  justify-content: center
+
+  & + &
+    margin-top: -4px
+
+  img
+    display: block
 
 @media (max-width: 1099px)
-  .Rocket_wrap
-    min-height: 200px
-  .Rocket_modules
-    position: relative
-    max-height: none
-  .Rocket_change
+  .Rocket
+    grid-template-rows: auto auto
+
+  .Rocket_viewport
+    height: 280px
+
+  .Rocket_views button
     min-height: 44px

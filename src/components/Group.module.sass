@@ -32,8 +32,6 @@
       &:focus-visible
         outline: 3px solid #E4801D
         outline-offset: 2px
-    .remove
-      display: none
     .option
       font-style: normal
       font-weight: 700
@@ -58,20 +56,41 @@
     min-width: 0
   .option
     display: none
-  .remove
-    display: block
-    width: 100%
-    min-height: 44px
-    border: 1px solid rgba(255,255,255,.25)
+
+.quantity
+  display: grid
+  grid-template-columns: 1fr minmax(2ch, auto) 1fr
+  align-items: center
+  text-align: center
+  border-radius: 6px
+  background: rgba(255,255,255,.1)
+  color: #fff
+  font-size: 14px
+  font-weight: 700
+  font-variant-numeric: tabular-nums
+
+  button
+    min-height: 28px
+    padding: 0
+    border: 0
     border-radius: 6px
-    margin-top: 4px
-    background: rgba(255,255,255,.12)
-    color: #fff
+    background: transparent
+    color: inherit
     font: inherit
-    font-size: 20px
+    font-size: 18px
     cursor: pointer
+
+    &:hover:enabled
+      background: rgba(255,255,255,.2)
+
     &:disabled
-      opacity: .3
+      opacity: .4
       cursor: default
+
     &:focus-visible
-      outline: 3px solid #E4801D
+      outline: 2px solid #E4801D
+      outline-offset: -2px
+
+@media (max-width: 1099px)
+  .quantity button
+    min-height: 44px

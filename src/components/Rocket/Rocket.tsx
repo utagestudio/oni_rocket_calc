@@ -2,48 +2,58 @@
 
 import './Rocket.sass'
 import useModules from '@/hooks/useModules'
-import ModuleImage from '@/components/ModuleImage'
+import AssetImage from '@/components/AssetImage'
 import SelectedModules from '@/components/Rocket/SelectedModules'
-import {useCallback, useState} from 'react'
-type Props = {}
+import {useLayoutEffect, useRef, useState} from 'react'
 
-// 同じモジュールを複数積めるため、種類と名前に並び順を足して各スロットを区別する。
-function buildModuleSlotKey(module: tItem, index: number) {
-  return `${module.type}:${module.name}:${index}`
-}
+function Rocket() {
+  const {head, engine, modules, fuelTanks, oxidizerTanks, thruster} = useModules()
+  const [view, setView] = useState<'Rocket' | 'Modules'>('Rocket')
+  const viewport = useRef<HTMLDivElement>(null)
+  const preview = useRef<HTMLUListElement>(null)
+  const stack = [head, ...modules, ...fuelTanks, ...oxidizerTanks, ...thruster, engine]
 
-function Rocket({}: Props) {
-  const modules = useModules()
-  const [isShowSelectedModuleArea, setIsShowSelectedModuleArea] = useState(false)
+  useLayoutEffect(() => {
+    const frame = viewport.current
+    const image = preview.current
+    if (!frame || !image) return
 
-  const toggleSelectedModuleArea = useCallback(() => {
-    setIsShowSelectedModuleArea(prev => !prev)
-  }, [])
+    // 変形前の高さを測り、プレビュー全体が枠に収まる場合だけ等倍で表示する。
+    const fit = () => {
+      if (!image.offsetHeight) return
+      const scale = Math.min(1, frame.clientHeight / image.offsetHeight)
+      image.style.setProperty('--rocket-scale', String(scale))
+    }
 
-  return <>
-    <div className="Rocket">
-      <div className="Rocket_wrap">
-        <div className={`Rocket_names ${isShowSelectedModuleArea ? '-show' : ''}`} ><SelectedModules isShown={isShowSelectedModuleArea} onToggle={toggleSelectedModuleArea} /></div>
-        <ul className={`Rocket_modules ${isShowSelectedModuleArea ? '' : '-show'}`}>
-          <li className="Rocket_module" key={`head:${modules.head.name}`}><ModuleImage module={modules.head} /></li>
-          { modules.modules.length > 0 && <>
-            { modules.modules.map(((m, i) => {return <li className="Rocket_module" key={buildModuleSlotKey(m, i)}><ModuleImage module={m} /></li>})) }
-          </>}
-          { modules.fuelTanks.length > 0 && <>
-            { modules.fuelTanks.map(((m, i) => {return <li className="Rocket_module" key={buildModuleSlotKey(m, i)}><ModuleImage module={m} /></li>})) }
-          </>}
-          { modules.oxidizerTanks.length > 0 && <>
-            { modules.oxidizerTanks.map(((m, i) => {return <li className="Rocket_module" key={buildModuleSlotKey(m, i)}><ModuleImage module={m} /></li>})) }
-          </>}
-          { modules.thruster.length > 0 && <>
-            { modules.thruster.map(((m, i) => {return <li className="Rocket_module" key={buildModuleSlotKey(m, i)}><ModuleImage module={m} /></li>})) }
-          </>}
-          <li className="Rocket_module" key={`engine:${modules.engine.name}`}><ModuleImage module={modules.engine} /></li>
-        </ul>
-        <button type="button" className="Rocket_change" aria-label="Switch rocket illustration and module list" aria-pressed={isShowSelectedModuleArea} onClick={toggleSelectedModuleArea}>CHANGE</button>
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(frame)
+    observer.observe(image)
+    return () => observer.disconnect()
+  }, [view])
+
+  return (
+    <section className="Rocket" aria-label="Rocket configuration">
+      <div className="Rocket_views" role="group" aria-label="Rocket view">
+        {(['Rocket', 'Modules'] as const).map((mode) => (
+          <button key={mode} type="button" aria-pressed={view === mode} onClick={() => setView(mode)}>
+            {mode}
+          </button>
+        ))}
       </div>
-    </div>
-  </>
+      {view === 'Rocket' ? (
+        <div className="Rocket_viewport" ref={viewport}>
+          <ul className="Rocket_modules" ref={preview}>
+            {stack.map((module, index) => (
+              <li className="Rocket_module" key={`${module.type}:${module.name}:${index}`}>
+                <AssetImage imageName={module.image} alt={module.name} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : <SelectedModules modules={stack} />}
+    </section>
+  )
 }
 
 export default Rocket

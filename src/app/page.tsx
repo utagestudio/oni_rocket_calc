@@ -2,7 +2,6 @@ import styles from "./page.module.sass";
 import Footer from '@/components/Footer'
 import Header from '@/app/Header'
 import RocketCalculator from '@/components/RocketCalculator'
-import MemorySlots from '@/components/MemorySlots'
 import AmountProvider from '@/provider/AmountProvider'
 import ModulesProvider from '@/provider/ModulesProvider'
 import DistanceProvider from '@/provider/DistanceProvider'
@@ -18,13 +17,9 @@ export default function Home() {
           <AmountProvider>
             <ModulesProvider>
               <DistanceProvider>
-                <div className={styles.heading}>
-                  <Header />
-                  <MemorySlots />
-                </div>
+                <div className={styles.heading}><Header /></div>
                 <RocketCalculator
                   classes={{
-                    reset: styles.reset,
                     content: styles.content,
                     distance: styles.distance,
                     rocket: styles.rocket,

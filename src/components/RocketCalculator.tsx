@@ -3,12 +3,10 @@
 import ModuleSelector from '@/components/ModuleSelector'
 import Distance from '@/components/Distance'
 import Rocket from '@/components/Rocket/Rocket'
-import ResetButton from '@/components/ResetButton'
 import Results from '@/components/Results/Results'
 
 type Props = {
   classes: {
-    reset: string
     content: string
     distance: string
     rocket: string
@@ -19,7 +17,6 @@ type Props = {
 function RocketCalculator({classes}: Props) {
   return (
     <>
-      <div className={classes.reset}><ResetButton /></div>
       <div className={classes.content}>
         <ModuleSelector />
       </div>
