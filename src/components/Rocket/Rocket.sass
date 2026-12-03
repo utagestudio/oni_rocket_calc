@@ -6,31 +6,25 @@
   width: 170px
   min-height: 0
 
-.Rocket_views
-  display: grid
-  grid-template-columns: 1fr 1fr
-  padding: 3px
-  gap: 3px
-  border-radius: 8px
-  background: rgba(255,255,255,.82)
+.Rocket_toggle
+  justify-self: end
+  padding: 6px 12px
+  min-height: 32px
+  border: 1px solid rgba(255,255,255,.6)
+  border-radius: 6px
+  background: rgba(255,255,255,.85)
+  color: #333
+  font: inherit
+  font-size: 13px
+  font-weight: 700
+  cursor: pointer
 
-  button
-    padding: 6px 4px
-    border: 0
-    border-radius: 5px
-    background: transparent
-    color: #333
-    font: inherit
-    font-size: 13px
-    cursor: pointer
+  &[aria-expanded="true"]
+    background: #E3D09A
 
-    &[aria-pressed="true"]
-      background: #E3D09A
-      font-weight: 700
-
-    &:focus-visible
-      outline: 2px solid #8F4A10
-      outline-offset: -2px
+  &:focus-visible
+    outline: 2px solid #8F4A10
+    outline-offset: -2px
 
 .Rocket_viewport
   position: relative
@@ -72,5 +66,5 @@
   .Rocket_listOverlay
     position: relative
 
-  .Rocket_views button
+  .Rocket_toggle
     min-height: 44px
