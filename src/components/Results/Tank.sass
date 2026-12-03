@@ -7,7 +7,6 @@
     .Tank_option
       flex: 0 0 auto
     .Tank_list
-      // 酸化剤の選択欄の横に収め、必要に応じてタンクだけを折り返す。
       flex: 1 1 0
       min-width: min-content
       list-style: none
@@ -46,6 +45,15 @@
                   text-align: right
                 .Tank_unit
                   font-size: 12px
+
+// 選択欄の横で幅が足りない場合も、酸化剤タンクは一列に保つ。
+.Tank_option + .Tank_list
+  min-width: 0
+  flex-wrap: nowrap
+  overflow-x: auto
+
+  .Tank_item
+    flex: 0 0 auto
 
 @media (max-width: 1099px)
   .Tank
